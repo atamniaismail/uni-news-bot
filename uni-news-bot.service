@@ -1,0 +1,15 @@
+[Unit]
+Description=University internal news Telegram notifier
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/uni_news_bot
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/uni_news_bot/.venv/bin/python /opt/uni_news_bot/uni_news_bot.py run
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

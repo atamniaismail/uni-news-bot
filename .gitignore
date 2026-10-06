@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+chrome_login_profile/
+storage_state.json
+local_bot.out.log
+local_bot.err.log
+
