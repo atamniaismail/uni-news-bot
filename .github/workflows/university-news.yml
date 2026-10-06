@@ -2,9 +2,9 @@ name: University news check
 
 on:
   schedule:
-    # Every 90 minutes, in UTC: 00:00, 01:30, 03:00, 04:30, and so on.
+    # Every 90 minutes (approx): 00:00, 01:30, 03:00, 04:30, 06:00, 07:30, etc.
     - cron: "0 */3 * * *"
-    - cron: "30 1-23/3 * * *"
+    - cron: "30 1,4,7,10,13,16,19,22 * * *"
   workflow_dispatch:
 
 permissions:
@@ -50,16 +50,16 @@ jobs:
           test -n "$TELEGRAM_BOT_TOKEN"
           test -n "$TELEGRAM_CHAT_ID"
           test -n "$BROWSER_STATE_BASE64"
-          cat > .env <<EOF
-          TELEGRAM_BOT_TOKEN=$TELEGRAM_BOT_TOKEN
-          TELEGRAM_CHAT_ID=$TELEGRAM_CHAT_ID
-          TELEGRAM_EXTRA_CHAT_IDS=$TELEGRAM_EXTRA_CHAT_IDS
-          CHECK_INTERVAL_SECONDS=5400
-          BROWSER_STATE_FILE=storage_state.json
-          SEEN_FILE=seen_news.json
-          ERROR_STATE_FILE=error_state.json
-          EOF
-          printf '%s' "$BROWSER_STATE_BASE64" | base64 --decode > storage_state.json
+          {
+            echo "TELEGRAM_BOT_TOKEN=$TELEGRAM_BOT_TOKEN"
+            echo "TELEGRAM_CHAT_ID=$TELEGRAM_CHAT_ID"
+            echo "TELEGRAM_EXTRA_CHAT_IDS=$TELEGRAM_EXTRA_CHAT_IDS"
+            echo "CHECK_INTERVAL_SECONDS=5400"
+            echo "BROWSER_STATE_FILE=storage_state.json"
+            echo "SEEN_FILE=seen_news.json"
+            echo "ERROR_STATE_FILE=error_state.json"
+          } > .env
+          printf '%s' "$BROWSER_STATE_BASE64" | base64 -d > storage_state.json
 
       - name: Check announcements
         id: check
