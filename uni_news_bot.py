@@ -1,4 +1,4 @@
-﻿import argparse
+import argparse
 import asyncio
 import hashlib
 import html
@@ -422,13 +422,30 @@ async def fetch_items(settings: Settings, headless: bool = True) -> list[NewsIte
     try:
         page = await open_news_page(context, settings)
         content = await page.content()
+        title = await page.title()
+        current_url = page.url
 
-        if await page.locator("input[type='password']").count() > 0:
-            raise RuntimeError("Session expired or login is required. Run: python uni_news_bot.py init-login")
+        if "/login" in current_url.lower() or await page.locator("input[type='password']").count() > 0:
+            raise RuntimeError(
+                f"Session expired or login is required (URL: {current_url}). "
+                "Run: python uni_news_bot.py init-login"
+            )
 
-        return extract_news_items(content, settings.univ_news_url, settings.news_item_selector)
+        if "Just a moment..." in title or "Cloudflare" in title:
+            raise RuntimeError(f"Cloudflare challenge encountered on page: '{title}' ({current_url})")
+
+        items = extract_news_items(content, settings.univ_news_url, settings.news_item_selector)
+        if not items:
+            raise RuntimeError(
+                f"No news items could be extracted from {current_url} (Page title: '{title}'). "
+                "The page structure may have changed or the session may have been rejected."
+            )
+
+        logging.info("Extracted %d announcements from %s (Page title: '%s')", len(items), current_url, title)
+        return items
     finally:
         await close_context(context)
+
 
 
 def format_message(item: NewsItem) -> str:
@@ -449,8 +466,7 @@ def format_recovery_message() -> str:
 async def check_once(settings: Settings, notify_existing: bool, send_latest: bool = False) -> int:
     items = await fetch_items(settings)
     if not items:
-        logging.warning("No news items were detected.")
-        return 0
+        raise RuntimeError("No news items were detected on the university page.")
 
     if send_latest:
         latest = items[0]
@@ -466,9 +482,18 @@ async def check_once(settings: Settings, notify_existing: bool, send_latest: boo
         logging.info("Initial run: saved %s existing items without sending.", len(items))
         return 0
 
+    logging.info(
+        "Total announcements on page: %d | Previously seen: %d | New items: %d",
+        len(items),
+        len(seen),
+        len(new_items),
+    )
+
     for item in reversed(new_items):
         await send_telegram_message(settings, format_message(item))
         logging.info("Sent Telegram notification: %s", item.title)
+        seen.add(item.item_id)
+        save_seen(settings.seen_file, seen)
 
     seen.update(item.item_id for item in items)
     save_seen(settings.seen_file, seen)
@@ -616,12 +641,18 @@ async def main() -> None:
     if args.command == "init-login":
         await init_login(settings)
     elif args.command == "check":
-        count = await check_once(
-            settings,
-            notify_existing=args.notify_existing,
-            send_latest=args.send_latest,
-        )
-        print(f"New items: {count}")
+        try:
+            count = await check_once(
+                settings,
+                notify_existing=args.notify_existing,
+                send_latest=args.send_latest,
+            )
+            print(f"New items: {count}")
+            await notify_recovery_if_needed(settings)
+        except Exception as error:
+            logging.exception("Check failed: %s", error)
+            await notify_check_failure(settings, error)
+            raise
     elif args.command == "preview":
         await preview_items(settings, limit=args.limit)
     elif args.command == "inspect":

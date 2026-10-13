@@ -2,9 +2,10 @@ name: University news check
 
 on:
   schedule:
-    # Every 90 minutes (approx): 00:00, 01:30, 03:00, 04:30, 06:00, 07:30, etc.
-    - cron: "0 */3 * * *"
-    - cron: "30 1,4,7,10,13,16,19,22 * * *"
+    # Every 90 minutes (approx): 00:17, 01:47, 03:17, 04:47, 06:17, 07:47, etc.
+    # Uses off-peak minutes (:17 and :47) to avoid GitHub Actions scheduled queue congestion and drops at :00 and :30
+    - cron: "17 */3 * * *"
+    - cron: "47 1,4,7,10,13,16,19,22 * * *"
   workflow_dispatch:
 
 permissions:
@@ -74,7 +75,8 @@ jobs:
           git add seen_news.json error_state.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: save announcement state"
-            git push
+            git pull --rebase origin master
+            git push origin master
           fi
 
       - name: Mark failed checks
