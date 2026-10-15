@@ -1,6 +1,6 @@
 {
   "healthy": false,
   "last_error": "Session expired or login is required (URL: https://univ-soukahras.dz/ar/secure/login?forward=%2Far%2Fsecure%2Fnews). Run: python uni_news_bot.py init-login",
-  "last_sent_at": 1792025894,
-  "last_failed_at": 1792025894
+  "last_sent_at": 1792039078,
+  "last_failed_at": 1792039078
 }
