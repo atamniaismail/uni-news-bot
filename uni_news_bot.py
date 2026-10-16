@@ -64,7 +64,7 @@ class NewsItem:
     url: str
 
 
-def load_settings() -> Settings:
+def load_settings(require_telegram: bool = True) -> Settings:
     load_dotenv(BASE_DIR / ".env")
 
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
@@ -75,10 +75,11 @@ def load_settings() -> Settings:
         if value.strip()
     )
 
-    if not token:
-        raise RuntimeError("Missing TELEGRAM_BOT_TOKEN in uni_news_bot/.env")
-    if not chat_id:
-        raise RuntimeError("Missing TELEGRAM_CHAT_ID in uni_news_bot/.env")
+    if require_telegram:
+        if not token:
+            raise RuntimeError("Missing TELEGRAM_BOT_TOKEN in uni_news_bot/.env")
+        if not chat_id:
+            raise RuntimeError("Missing TELEGRAM_CHAT_ID in uni_news_bot/.env")
 
     state_file = Path(os.getenv("BROWSER_STATE_FILE", "storage_state.json"))
     seen_file = Path(os.getenv("SEEN_FILE", "seen_news.json"))
@@ -343,10 +344,14 @@ async def init_login(settings: Settings) -> None:
         Path(os.environ.get("PROGRAMFILES", "")) / "Google/Chrome/Application/chrome.exe",
         Path(os.environ.get("PROGRAMFILES(X86)", "")) / "Google/Chrome/Application/chrome.exe",
         Path(os.environ.get("LOCALAPPDATA", "")) / "Google/Chrome/Application/chrome.exe",
+        Path(os.environ.get("PROGRAMFILES", "")) / "BraveSoftware/Brave-Browser/Application/brave.exe",
+        Path(os.environ.get("LOCALAPPDATA", "")) / "BraveSoftware/Brave-Browser/Application/brave.exe",
+        Path(os.environ.get("PROGRAMFILES(X86)", "")) / "Microsoft/Edge/Application/msedge.exe",
+        Path(os.environ.get("PROGRAMFILES", "")) / "Microsoft/Edge/Application/msedge.exe",
     ]
     chrome_path = next((path for path in chrome_candidates if path.exists()), None)
     if chrome_path is None:
-        raise RuntimeError("Google Chrome was not found on this computer")
+        raise RuntimeError("Neither Google Chrome, Brave, nor Edge was found on this computer")
 
     profile_dir = BASE_DIR / "chrome_login_profile"
     process = subprocess.Popen(
@@ -636,7 +641,7 @@ async def main() -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
     args = parse_args()
-    settings = load_settings()
+    settings = load_settings(require_telegram=(args.command != "init-login"))
 
     if args.command == "init-login":
         await init_login(settings)
