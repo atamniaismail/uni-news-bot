@@ -7,6 +7,12 @@ on:
     - cron: "17 */3 * * *"
     - cron: "47 1,4,7,10,13,16,19,22 * * *"
   workflow_dispatch:
+    inputs:
+      send_latest:
+        description: 'Send latest visible announcement as a test notification'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -65,7 +71,12 @@ jobs:
       - name: Check announcements
         id: check
         continue-on-error: true
-        run: python uni_news_bot.py check
+        run: |
+          if [ "${{ inputs.send_latest }}" = "true" ]; then
+            python uni_news_bot.py check --send-latest
+          else
+            python uni_news_bot.py check
+          fi
 
       - name: Save notification state
         if: always()
