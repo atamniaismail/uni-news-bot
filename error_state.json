@@ -1,5 +1,6 @@
 {
-  "healthy": true,
-  "last_error": "",
-  "last_sent_at": 1793383253
+  "healthy": false,
+  "last_error": "Telegram send failed for chat 6361789173: HTTP 404: Not Found",
+  "last_sent_at": 1793383253,
+  "last_failed_at": 1793385753
 }
