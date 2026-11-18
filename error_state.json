@@ -2,5 +2,5 @@
   "healthy": false,
   "last_error": "Page.goto: Timeout 45000ms exceeded.\nCall log:\n  - navigating to \"https://univ-soukahras.dz/ar/secure/news\", waiting until \"domcontentloaded\"\n",
   "last_sent_at": 1795002361,
-  "last_failed_at": 1795002361
+  "last_failed_at": 1795008662
 }
