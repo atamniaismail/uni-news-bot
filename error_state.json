@@ -1,5 +1,6 @@
 {
-  "healthy": true,
-  "last_error": "",
-  "last_sent_at": 1795472203
+  "healthy": false,
+  "last_error": "Session expired or login is required (URL: https://univ-soukahras.dz/ar/secure/login?forward=%2Far%2Fsecure%2Fnews). Run: python uni_news_bot.py init-login",
+  "last_sent_at": 1795909237,
+  "last_failed_at": 1795909237
 }
