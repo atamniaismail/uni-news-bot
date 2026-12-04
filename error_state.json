@@ -1,5 +1,6 @@
 {
-  "healthy": true,
-  "last_error": "",
-  "last_sent_at": 1795974570
+  "healthy": false,
+  "last_error": "Page.goto: net::ERR_TIMED_OUT at https://univ-soukahras.dz/ar/secure/news\nCall log:\n  - navigating to \"https://univ-soukahras.dz/ar/secure/news\", waiting until \"domcontentloaded\"\n",
+  "last_sent_at": 1796378506,
+  "last_failed_at": 1796378506
 }
